@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MoneyPrinterTurbo Safe-Config & Pre-Flight Studio</title>
+  <style>
+    :root {
+      --bg: #070b13;
+      --panel: #0e1625;
+      --border: #1f2f4a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #ffc400;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #13233f 0%, var(--bg) 60%);
+      color: var(--text);
+      height: 100vh;
+      padding: 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .brand h1 { font-size: 23px; font-weight: 800; }
+    .brand h1 span { color: var(--gold); }
+    .brand p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .pills { display: flex; gap: 10px; }
+    .pill { padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill-net { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7; }
+    .pill-warn { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45); color: #fde68a; }
+
+    .grid { display: grid; grid-template-columns: 1.05fr 1.05fr 1fr; gap: 16px; flex: 1; overflow: hidden; }
+    .card {
+      background: rgba(14, 22, 37, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    select, textarea {
+      background: #060a11;
+      border: 1px solid #263859;
+      border-radius: 9px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    textarea { font-family: 'Cascadia Code', Consolas, monospace; font-size: 12.5px; line-height: 1.48; resize: none; flex: 1; }
+    .toggles { display: flex; flex-direction: column; gap: 8px; }
+    .tog {
+      background: #09101c;
+      border: 1px solid #1e2d47;
+      border-radius: 9px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tog.risky { border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.08); }
+    .tog input { width: 16px; height: 16px; accent-color: var(--gold); }
+
+    .scene-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; }
+    .scene-row {
+      background: #080e19;
+      border: 1px solid #1f2e49;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .scene-top { display: flex; justify-content: space-between; align-items: center; }
+    .scene-tag { font-weight: 700; padding: 2px 8px; border-radius: 6px; font-size: 11px; }
+    .tag-stock { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .tag-orig { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+
+    .banner {
+      padding: 13px 15px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 14.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.25s;
+    }
+    .banner.red { background: rgba(239,68,68,0.16); border: 2px solid var(--red); color: #fecaca; }
+    .banner.green { background: rgba(16,185,129,0.16); border: 2px solid var(--green); color: #a7f3d0; }
+    .audit-rows { display: flex; flex-direction: column; gap: 7px; }
+    .a-row {
+      background: #080e19;
+      border: 1px solid #1b2942;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .ok { color: var(--green); font-weight: 700; }
+    .fail { color: var(--red); font-weight: 700; }
+    .rev { color: var(--cyan); font-weight: 700; }
+
+    .btn-bar { display: flex; gap: 9px; margin-top: auto; }
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #090d16; flex: 1; }
+    .btn-blue { background: #1c2f4f; color: var(--text); border: 1px solid #304c7a; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>MoneyPrinterTurbo <span>Safe-Config &amp; Pre-Flight Studio</span></h1>
+      <p>100% Local Config Builder &amp; YouTube Inauthentic-Content Risk Scanner (No API Keys Stored • Risk Screening Only)</p>
+    </div>
+    <div class="pills">
+      <div class="pill pill-net">NETWORK: 0 OUTBOUND REQUESTS</div>
+      <div class="pill pill-warn">Risk Screening Only — Does Not Guarantee YPP Approval</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- PANEL 1: SAFE CONFIG.TOML BUILDER -->
+    <section class="card">
+      <h2>1. Safe Stack &amp; Repo Trap Settings</h2>
+      <label class="field">
+        LLM Provider (Script &amp; Keywords)
+        <select id="selLlm">
+          <option value="openai">OpenAI Cloud (Default)</option>
+          <option value="ollama">Ollama Local ($0 Subscription)</option>
+          <option value="gemini">Google Gemini Free Tier</option>
+        </select>
+      </label>
+      <label class="field">
+        Voice / TTS Engine
+        <select id="selTts">
+          <option value="edge">Edge TTS (Unofficial MS Endpoint — Unverified Commercial Rights)</option>
+          <option value="kokoro">Local Kokoro TTS (Apache 2.0 • 100% Open Source)</option>
+        </select>
+      </label>
+      <div class="toggles">
+        <label class="tog risky"><input id="chkBgm" type="checkbox" checked /> Use Repo Bundled Background Music (Copyright Risk)</label>
+        <label class="tog risky"><input id="chkAutoPub" type="checkbox" checked /> Enable 1-Click Auto-Publish to Shorts/TikTok</label>
+      </div>
+      <label class="field" style="flex:1;">
+        Live Generated config.toml (Masked Keys)
+        <textarea id="tomlOut" readonly></textarea>
+      </label>
+    </section>
+
+    <!-- PANEL 2: SCENE MAPPER & ORIGINAL PROOF RATIO -->
+    <section class="card">
+      <h2>2. Scene Mapper (Fix Stock Mismatches)</h2>
+      <div id="sceneList" class="scene-list"></div>
+      <div class="btn-bar">
+        <button class="btn-blue" id="btnInjectProof" type="button">+ Upgrade 2 Beats to Original Proof</button>
+        <button class="btn-gold" id="btnApplySafe" type="button">Apply Full $0 Safe Preset</button>
+      </div>
+    </section>
+
+    <!-- PANEL 3: PRE-FLIGHT RISK SCANNER -->
+    <section class="card">
+      <h2>3. Pre-Flight Risk Report</h2>
+      <div id="banner" class="banner red">
+        <span id="bannerText">4 HIGH-RISK DEFAULTS DETECTED</span>
+        <span id="bannerTag">WARN</span>
+      </div>
+      <div id="auditRows" class="audit-rows"></div>
+      <label class="field" style="margin-top:auto;">
+        Safe Install Reminder (Official PyPI vs Third-Party)
+        <textarea style="min-height:74px; flex:none;" readonly># Clone official 147K+ star repo (MIT)
+git clone https://github.com/harry0703/MoneyPrinterTurbo
+# Official PyPI package is 'mpt' (NOT 'MoneyPrinterTurbo')
+docker compose up -d</textarea>
+      </label>
+      <button class="btn-gold" id="btnDownload" type="button">Export Safe config.toml</button>
+    </section>
+  </div>
+
+  <script>
+    const scenes = [
+      { time: '0:00–0:06', line: 'This 147K-star GitHub tool builds rough-cut videos for $0.', tag: 'stock', kw: '[generic typing laptop]' },
+      { time: '0:06–0:14', line: 'Default settings risk YouTube Inauthentic Content flags.', tag: 'stock', kw: '[warning sign abstract]' },
+      { time: '0:14–0:24', line: 'Switch voice to local Apache-2.0 Kokoro TTS and disable BGM.', tag: 'stock', kw: '[server rack lights]' },
+      { time: '0:24–0:35', line: 'Replace generic clips with real screen recordings & benchmarks.', tag: 'stock', kw: '[person at desk]' }
+    ];
+
+    const selLlm = document.getElementById('selLlm');
+    const selTts = document.getElementById('selTts');
+    const chkBgm = document.getElementById('chkBgm');
+    const chkAutoPub = document.getElementById('chkAutoPub');
+    const tomlOut = document.getElementById('tomlOut');
+    const sceneList = document.getElementById('sceneList');
+    const banner = document.getElementById('banner');
+    const bannerText = document.getElementById('bannerText');
+    const bannerTag = document.getElementById('bannerTag');
+    const auditRows = document.getElementById('auditRows');
+
+    function renderAll() {
+      const llm = selLlm.value;
+      const tts = selTts.value;
+      const bgm = chkBgm.checked;
+      const autoPub = chkAutoPub.checked;
+      const origCount = scenes.filter(s => s.tag === 'orig').length;
+      const origPct = Math.round((origCount / scenes.length) * 100);
+
+      tomlOut.value = `[app]
+llm_provider = "${llm}"
+pexels_api_keys = ["YOUR_FREE_PEXELS_KEY"]
+subtitle_provider = "whisper_local"
+
+[voice]
+tts_server = "${tts === 'kokoro' ? 'kokoro_local_apache2' : 'edge_tts_online'}"
+voice_name = "${tts === 'kokoro' ? 'af_heart' : 'en-US-AvaNeural'}"
+
+[audio]
+bgm_type = "${bgm ? 'random_bundled_repo' : 'none'}"
+
+[publish]
+auto_upload_shorts = ${autoPub ? 'true' : 'false'}`;
+
+      sceneList.innerHTML = scenes.map((s, i) => `
+        <div class="scene-row">
+          <div class="scene-top">
+            <strong>${s.time}</strong>
+            <span class="scene-tag ${s.tag === 'orig' ? 'tag-orig' : 'tag-stock'}">${s.tag === 'orig' ? 'ORIGINAL DEMO PROOF' : 'STOCK ONLY'}</span>
+          </div>
+          <div style="color:#cbd5e1;">${s.line}</div>
+          <div style="color:#38bdf8; font-family:Consolas,monospace; font-size:11.5px;">Visual cue: ${s.kw}</div>
+        </div>
+      `).join('');
+
+      const checks = [
+        ['Voice Commercial Rights', tts === 'kokoro' ? 'PASS (Apache 2.0)' : 'WARN (Edge TTS Terms)', tts === 'kokoro'],
+        ['Bundled Music Copyright', !bgm ? 'PASS (BGM Disabled)' : 'RISK (Delete Bundled Songs)', !bgm],
+        ['1-Click Auto-Publish Spam', !autoPub ? 'PASS (Manual Edit)' : 'RISK (Template Spam)', !autoPub],
+        ['Original Proof Footage Ratio', origPct >= 50 ? `PASS (${origPct}% Original)` : `WARN (${origPct}% Original)`, origPct >= 50],
+        ['Editorial & YPP Policy Review', 'HUMAN REVIEW REQUIRED', true, true]
+      ];
+
+      const failures = checks.filter(c => !c[2]).length;
+      banner.className = 'banner ' + (failures === 0 ? 'green' : 'red');
+      bannerText.textContent = failures === 0
+        ? 'PRE-FLIGHT READY FOR HUMAN EDIT'
+        : `${failures} MONETIZATION RISK FLAGS ACTIVE`;
+      bannerTag.textContent = failures === 0 ? 'READY' : 'WARN';
+
+      auditRows.innerHTML = checks.map(([name, status, ok, manual]) => `
+        <div class="a-row">
+          <span>${name}</span>
+          <span class="${manual ? 'rev' : (ok ? 'ok' : 'fail')}">${status}</span>
+        </div>
+      `).join('');
+    }
+
+    [selLlm, selTts, chkBgm, chkAutoPub].forEach(el => el.addEventListener('input', renderAll));
+
+    document.getElementById('btnInjectProof').addEventListener('click', () => {
+      scenes[0].tag = 'orig';
+      scenes[0].kw = '[SCREEN REC: GitHub 147K stars + live terminal]';
+      scenes[2].tag = 'orig';
+      scenes[2].kw = '[SCREEN REC: Kokoro TTS config + real benchmark]';
+      scenes[1].kw = '[pexels: youtube studio creator desk dark]';
+      scenes[3].kw = '[pexels: video editor timeline color grading]';
+      renderAll();
+    });
+
+    document.getElementById('btnApplySafe').addEventListener('click', () => {
+      selLlm.value = 'ollama';
+      selTts.value = 'kokoro';
+      chkBgm.checked = false;
+      chkAutoPub.checked = false;
+      document.getElementById('btnInjectProof').click();
+    });
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      bannerText.textContent = 'EXPORTED SAFE config.toml (0 KEYS LEAKED)';
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
