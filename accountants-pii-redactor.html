@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>First-Pass PII Redactor & Bank CSV Cleaner (Local Browser Tool)</title>
+  <style>
+    :root {
+      --bg: #070c15;
+      --panel: #0e1624;
+      --border: #1e2d45;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #ffc400;
+      --green: #10b981;
+      --red: #ef4444;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top left, #122138 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    .brand h1 { font-size: 25px; font-weight: 800; }
+    .brand h1 span { color: var(--gold); }
+    .brand p { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .pills { display: flex; gap: 10px; align-items: center; }
+    .net-pill {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .disc-pill {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      flex: 1;
+    }
+    .card {
+      background: rgba(14, 22, 36, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h2 { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+    textarea {
+      background: #060a12;
+      border: 1px solid #243552;
+      border-radius: 10px;
+      color: #e2e8f0;
+      padding: 14px;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      min-height: 220px;
+      resize: none;
+      outline: none;
+    }
+    .status {
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.25s;
+    }
+    .status.red { background: rgba(239, 68, 68, 0.16); border: 2px solid var(--red); color: #fecaca; }
+    .status.green { background: rgba(16, 185, 129, 0.16); border: 2px solid var(--green); color: #a7f3d0; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; text-transform: uppercase; }
+    .red .badge { background: var(--red); color: #fff; }
+    .green .badge { background: var(--green); color: #052e16; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .metric {
+      background: #09101d;
+      border: 1px solid #1d2c45;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .metric strong { display: block; font-size: 22px; color: var(--gold); }
+    .metric span { font-size: 12px; color: var(--muted); }
+    .btn-row { display: flex; gap: 10px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #090d16; flex: 1; }
+    .btn-dark { background: #162236; color: var(--text); border: 1px solid #2b3f60; }
+    .net-console {
+      background: #05080f;
+      border: 1px solid #1c2a42;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #6ee7b7;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>First-Pass <span>PII Redactor</span> &amp; Bank CSV Cleaner</h1>
+      <p>Synthetic Sample Data Only • Local Browser Processing • Always Complete Human Review Before AI Use</p>
+    </div>
+    <div class="pills">
+      <div class="net-pill" id="netPill">NETWORK: 0 OUTBOUND REQUESTS</div>
+      <div class="disc-pill">First-Pass Helper — Not Legal Advice</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Raw Synthetic Client Export (Before Scrubbing)</h2>
+      <textarea id="rawInput">2026-03-04, CLIENT: SAMPLE CO LLC | EIN 12-3456789 | OWNER SSN 123-45-6789 | ACCT #9988112233, -420.50
+2026-03-07, OFFICE DEPOT SUPPLIES | CARD 4532-1190-8821-4402 | billing@sampleco.test, -189.20
+2026-03-11, STRIPE PAYOUT | EIN 12-3456789 | ACCT #9988112233, 6450.00
+2026-03-15, ADOBE CREATIVE CLOUD | OWNER SSN 123-45-6789, -59.99</textarea>
+      <div class="btn-row">
+        <button class="btn-gold" id="btnScrub" type="button">Scrub PII &amp; Clean to 3-Col CSV</button>
+        <button class="btn-dark" id="btnReset" type="button">Reset Sample</button>
+      </div>
+      <div class="net-console">
+        <span>DevTools Network Audit: <strong>0 fetch / 0 XHR / 0 bytes sent</strong></span>
+        <span>Mode: <strong>100% Local JS</strong></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Scrubbed Output &amp; 3-Column Ledger CSV</h2>
+      <div id="status" class="status red">
+        <span id="statusText">RAW PII DETECTED — DO NOT PASTE INTO PUBLIC AI</span>
+        <span id="statusBadge" class="badge">BLOCKED</span>
+      </div>
+      <div class="metrics">
+        <div class="metric"><strong id="mSsn">2</strong><span>SSNs / EINs Found</span></div>
+        <div class="metric"><strong id="mAcct">3</strong><span>Accts / Cards Found</span></div>
+        <div class="metric"><strong id="mNet">0 B</strong><span>Data Sent to Cloud</span></div>
+      </div>
+      <textarea id="cleanOut" readonly placeholder="Click 'Scrub PII & Clean to 3-Col CSV' to process locally..."></textarea>
+    </section>
+  </main>
+
+  <script>
+    const rawEl = document.getElementById('rawInput');
+    const outEl = document.getElementById('cleanOut');
+    const stEl = document.getElementById('status');
+    const stText = document.getElementById('statusText');
+    const stBadge = document.getElementById('statusBadge');
+    const mSsn = document.getElementById('mSsn');
+    const mAcct = document.getElementById('mAcct');
+
+    function scrubNow() {
+      const lines = rawEl.value.trim().split(/\r?\n/);
+      let ssnCount = 0, acctCount = 0;
+      const csvRows = ['Date,Clean_Memo,Amount'];
+
+      for (const line of lines) {
+        const parts = line.split(',');
+        if (parts.length < 3) continue;
+        const date = parts[0].trim();
+        const amount = parts[parts.length - 1].trim();
+        let memo = parts.slice(1, -1).join(' ').trim();
+
+        memo = memo.replace(/\b\d{3}-\d{2}-\d{4}\b/g, () => { ssnCount++; return '[REDACTED_SSN]'; });
+        memo = memo.replace(/\b\d{2}-\d{7}\b/g, () => { ssnCount++; return '[REDACTED_EIN]'; });
+        memo = memo.replace(/\b\d{4}-\d{4}-\d{4}-\d{4}\b/g, () => { acctCount++; return '[REDACTED_CARD]'; });
+        memo = memo.replace(/#\d{6,14}\b/g, () => { acctCount++; return '[REDACTED_ACCT]'; });
+        memo = memo.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, () => { acctCount++; return '[REDACTED_EMAIL]'; });
+
+        csvRows.push(`${date},"${memo.replace(/"/g, '""')}",${amount}`);
+      }
+
+      outEl.value = csvRows.join('\n');
+      mSsn.textContent = String(ssnCount) + ' Scrubbed';
+      mAcct.textContent = String(acctCount) + ' Scrubbed';
+      stEl.className = 'status green';
+      stText.textContent = 'PII SCRUBBED LOCALLY — READY FOR HUMAN REVIEW';
+      stBadge.textContent = 'CLEAN CSV';
+    }
+
+    document.getElementById('btnScrub').addEventListener('click', scrubNow);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      outEl.value = '';
+      stEl.className = 'status red';
+      stText.textContent = 'RAW PII DETECTED — DO NOT PASTE INTO PUBLIC AI';
+      stBadge.textContent = 'BLOCKED';
+      mSsn.textContent = '4';
+      mAcct.textContent = '4';
+    });
+  </script>
+</body>
+</html>

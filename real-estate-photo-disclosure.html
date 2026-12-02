@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Disclosure Checklist Generator — CA AB 723 & MLS Helper</title>
+  <style>
+    :root {
+      --bg: #080d16;
+      --panel: #0f1726;
+      --border: #1f2d46;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #ffc400;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #13223b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+    .brand h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand h1 span { color: var(--gold); }
+    .brand p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .disclaimer {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 24px;
+      flex: 1;
+    }
+    .card {
+      background: rgba(15, 23, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    h2 { font-size: 16px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    input[type="text"], input[type="url"] {
+      background: #070b13;
+      border: 1px solid #263754;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, input[type="url"]:focus { border-color: var(--gold); }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .check-item {
+      background: #0a111f;
+      border: 1px solid #1e2c44;
+      padding: 11px 13px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .check-item.danger { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08); }
+    .check-item input { width: 17px; height: 17px; accent-color: var(--gold); }
+    .status-banner {
+      padding: 18px 20px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+    }
+    .status-banner.red {
+      background: rgba(239, 68, 68, 0.16);
+      border: 2px solid var(--red);
+      color: #fecaca;
+    }
+    .status-banner.green {
+      background: rgba(16, 185, 129, 0.16);
+      border: 2px solid var(--green);
+      color: #a7f3d0;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .red .pill { background: var(--red); color: #fff; }
+    .green .pill { background: var(--green); color: #052e16; }
+    .disclosure-box {
+      background: #070b13;
+      border: 1px solid #263754;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      min-height: 92px;
+    }
+    .checklist { display: flex; flex-direction: column; gap: 10px; }
+    .cl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0a111f;
+      border: 1px solid #1c2a42;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .tag-ok { color: var(--green); font-weight: 700; }
+    .tag-fail { color: var(--red); font-weight: 700; }
+    .tag-warn { color: var(--amber); font-weight: 700; }
+    .btn-row { display: flex; gap: 12px; margin-top: auto; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--gold); color: #090d16; flex: 1; }
+    .btn-ghost { background: #172338; color: var(--text); border: 1px solid #2a3d5e; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Photo Disclosure <span>Checklist Generator</span></h1>
+      <p>California AB 723 (Bus. &amp; Prof. Code §10140.8) &amp; Local MLS Pre-Upload Workflow Helper</p>
+    </div>
+    <div class="disclaimer">Compliance Draft Only — Not Legal Advice</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Listing &amp; Photo Edits</h2>
+      <label class="field">
+        Property Address / Listing ID
+        <input id="address" type="text" value="742 Oakridge Ave, San Jose, CA (MLS #819402)" />
+      </label>
+
+      <div class="checks">
+        <label class="check-item"><input id="chkStaging" type="checkbox" checked /> Virtual Staging (Furniture)</label>
+        <label class="check-item"><input id="chkSky" type="checkbox" /> Twilight / Sky Swap</label>
+        <label class="check-item"><input id="chkDeclutter" type="checkbox" /> Minor Decluttering</label>
+        <label class="check-item"><input id="chkLight" type="checkbox" /> Lighting / Crop Only</label>
+      </div>
+
+      <label class="check-item danger">
+        <input id="chkDefect" type="checkbox" checked />
+        <span><strong>Risk Flag:</strong> Removed Power Lines, Cracks, or Exterior Obstructions</span>
+      </label>
+
+      <label class="field">
+        Public Original Unaltered Photo URL (Required under CA AB 723)
+        <input id="origUrl" type="url" placeholder="https://listings.example.com/742-oakridge/original-living-room.jpg" value="" />
+      </label>
+
+      <div class="btn-row">
+        <button class="btn-ghost" id="btnFailPreset" type="button">Load Risky Example</button>
+        <button class="btn-primary" id="btnFixPreset" type="button">Fix &amp; Add Original URL</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Pre-Upload Verification &amp; Disclosure Copy</h2>
+      <div id="banner" class="status-banner red">
+        <span id="bannerText">ACTION REQUIRED — MISSING ORIGINAL LINK</span>
+        <span id="bannerPill" class="pill">BLOCKED</span>
+      </div>
+
+      <div>
+        <div style="font-size:13px; color:#94a3b8; margin-bottom:6px; font-weight:600;">AUTO-GENERATED AB 723 DISCLOSURE COPY:</div>
+        <div id="disclosure" class="disclosure-box"></div>
+      </div>
+
+      <div class="checklist" id="checklist"></div>
+    </section>
+  </main>
+
+  <script>
+    const els = {
+      address: document.getElementById('address'),
+      chkStaging: document.getElementById('chkStaging'),
+      chkSky: document.getElementById('chkSky'),
+      chkDeclutter: document.getElementById('chkDeclutter'),
+      chkLight: document.getElementById('chkLight'),
+      chkDefect: document.getElementById('chkDefect'),
+      origUrl: document.getElementById('origUrl'),
+      banner: document.getElementById('banner'),
+      bannerText: document.getElementById('bannerText'),
+      bannerPill: document.getElementById('bannerPill'),
+      disclosure: document.getElementById('disclosure'),
+      checklist: document.getElementById('checklist'),
+    };
+
+    function evaluate() {
+      const edits = [];
+      if (els.chkStaging.checked) edits.push('virtually staged furniture');
+      if (els.chkSky.checked) edits.push('twilight sky replacement');
+      if (els.chkDeclutter.checked) edits.push('digital object decluttering');
+      const needsDisclosure = edits.length > 0 || els.chkDefect.checked;
+      const hasUrl = /^https?:\/\/.+\..+/i.test(els.origUrl.value.trim());
+      const hasDefectRisk = els.chkDefect.checked;
+
+      const pass = (!needsDisclosure || hasUrl) && !hasDefectRisk;
+      els.banner.className = 'status-banner ' + (pass ? 'green' : 'red');
+      els.bannerText.textContent = pass
+        ? 'READY FOR BROKER / MLS REVIEW'
+        : (hasDefectRisk ? 'HIGH RISK — DEFECT / POWER-LINE REMOVAL FLAGGED' : 'ACTION REQUIRED — MISSING ORIGINAL PHOTO URL');
+      els.bannerPill.textContent = pass ? 'PASS' : 'WARN';
+
+      if (!needsDisclosure) {
+        els.disclosure.textContent = 'Routine lighting/cropping only — no digital alteration disclosure required under CA AB 723. Confirm local MLS rules before upload.';
+      } else {
+        const urlText = hasUrl ? els.origUrl.value.trim() : '[INSERT PUBLIC ORIGINAL PHOTO LINK OR QR CODE]';
+        els.disclosure.textContent = `DISCLOSURE (CA AB 723): This image for ${els.address.value || 'this property'} has been digitally altered (${edits.join(', ') || 'material edits'}). View the unaltered original photo at: ${urlText}`;
+      }
+
+      const rows = [
+        ['Conspicuous "Digitally Altered / Virtually Staged" Label', needsDisclosure ? 'REQUIRED' : 'NOT NEEDED', needsDisclosure ? 'tag-ok' : 'tag-ok'],
+        ['Public Link / QR to Unaltered Original (CA §10140.8)', !needsDisclosure || hasUrl ? 'VERIFIED' : 'MISSING URL', !needsDisclosure || hasUrl ? 'tag-ok' : 'tag-fail'],
+        ['NAR Article 12 / Local MLS Defect Check', hasDefectRisk ? 'FAIL — DO NOT HIDE DEFECTS' : 'CLEAR', hasDefectRisk ? 'tag-fail' : 'tag-ok'],
+        ['Broker & Local MLS Board Final Sign-Off', 'REVIEW REQUIRED', 'tag-warn']
+      ];
+      els.checklist.innerHTML = rows.map(([label, state, cls]) =>
+        `<div class="cl-row"><span>${label}</span><span class="${cls}">${state}</span></div>`
+      ).join('');
+    }
+
+    Object.values(els).forEach(el => {
+      if (el && (el.tagName === 'INPUT')) el.addEventListener('input', evaluate);
+    });
+    document.getElementById('btnFailPreset').addEventListener('click', () => {
+      els.chkStaging.checked = true;
+      els.chkDefect.checked = true;
+      els.origUrl.value = '';
+      evaluate();
+    });
+    document.getElementById('btnFixPreset').addEventListener('click', () => {
+      els.chkStaging.checked = true;
+      els.chkDefect.checked = false;
+      els.origUrl.value = 'https://listings.oakridge-demo.com/742-oakridge/original-room.jpg';
+      evaluate();
+    });
+    evaluate();
+  </script>
+</body>
+</html>
