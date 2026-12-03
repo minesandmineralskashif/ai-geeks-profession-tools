@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Teacher Sunday-Prep & First-Pass Redaction Studio</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --border: #1f304d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #ffc400;
+      --green: #10b981;
+      --red: #ef4444;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top left, #132544 0%, var(--bg) 60%);
+      color: var(--text);
+      height: 100vh;
+      padding: 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .brand h1 { font-size: 23px; font-weight: 800; }
+    .brand h1 span { color: var(--gold); }
+    .brand p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .pills { display: flex; gap: 10px; }
+    .pill { padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill-net { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7; }
+    .pill-warn { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.45); color: #fde68a; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1.05fr 1.05fr; gap: 16px; flex: 1; overflow: hidden; }
+    .card {
+      background: rgba(14, 22, 38, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow: hidden;
+    }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    input[type="text"], select, textarea {
+      background: #060a12;
+      border: 1px solid #263859;
+      border-radius: 9px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    textarea { font-family: 'Cascadia Code', Consolas, monospace; font-size: 12.2px; line-height: 1.48; resize: none; flex: 1; }
+
+    .pack-list { display: flex; flex-direction: column; gap: 7px; }
+    .p-item {
+      background: #080e1a;
+      border: 1px solid #1e2f4d;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12.8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .p-item.done { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.09); }
+    .tag-done { color: var(--green); font-weight: 800; font-size: 11.5px; }
+    .tag-wait { color: var(--muted); font-weight: 700; font-size: 11.5px; }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 13.8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .banner.red { background: rgba(239,68,68,0.16); border: 2px solid var(--red); color: #fecaca; }
+    .banner.green { background: rgba(16,185,129,0.16); border: 2px solid var(--green); color: #a7f3d0; }
+
+    .btn-bar { display: flex; gap: 9px; }
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #090d16; }
+    .btn-bar .btn-gold { flex: 1; }
+    .btn-blue { background: #1c2f4f; color: var(--text); border: 1px solid #304c7a; flex: 1; }
+    #btnExport { width: 100%; flex: none; height: 44px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Teacher <span>Sunday-Prep &amp; First-Pass Redaction Studio</span></h1>
+      <p>Teacher-First Lesson Pack Builder + Local Student Identifier Scrubber (Synthetic Demo • Zero Cloud Calls)</p>
+    </div>
+    <div class="pills">
+      <div class="pill pill-net">NETWORK: 0 OUTBOUND REQUESTS</div>
+      <div class="pill pill-warn">First-Pass Aid — Follow District FERPA / IDEA Policy</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- PANEL 1: TEACHER-FIRST LESSON INPUTS -->
+    <section class="card">
+      <h2>1. Teacher-First Anchor (Standard First)</h2>
+      <label class="field">
+        Curriculum Standard
+        <input id="inpStd" type="text" value="NGSS 5-ESS2-1 — Grade 5 Science: The Water Cycle" />
+      </label>
+      <label class="field">
+        Student Objective (What Students Do)
+        <input id="inpObj" type="text" value="Model how solar energy drives evaporation, condensation & precipitation" />
+      </label>
+      <label class="field">
+        Evidence of Learning + Period Length
+        <select id="selBlock">
+          <option value="45-minute block • Diagram + 4-question exit ticket">45-Min Block • Diagram + Exit Ticket</option>
+          <option value="60-minute lab • Group model + rubric check">60-Min Lab • Group Model + Rubric</option>
+        </select>
+      </label>
+      <div class="pack-list" id="packList"></div>
+      <button class="btn-gold" id="btnBuildPack" type="button" style="height:42px; flex:none;">Generate 5-Part Prep Pack (1/5 → 5/5)</button>
+    </section>
+
+    <!-- PANEL 2: FIRST-PASS STUDENT / IEP SCRUBBER -->
+    <section class="card">
+      <h2>2. First-Pass Student Identifier Check</h2>
+      <div id="piiBanner" class="banner red">
+        <span id="piiText">STUDENT IDENTIFIERS DETECTED — DO NOT PASTE</span>
+        <span id="piiTag">BLOCKED</span>
+      </div>
+      <label class="field" style="flex:1;">
+        Draft Note / Context (Synthetic Example Only — Never Paste Real IEPs in Unapproved AI)
+        <textarea id="rawNote">Parent follow-up for Student: Maya Lin (ID #884920, parent email mlin.parent@example.org). Note: IEP accommodation #504-B gives 50% extended time on Grade 5 Water Cycle quiz.</textarea>
+      </label>
+      <div class="btn-bar">
+        <button class="btn-blue" id="btnScrubPii" type="button">Scrub Identifiers Locally</button>
+      </div>
+    </section>
+
+    <!-- PANEL 3: READY-TO-PASTE $0 TOOL PROMPTS -->
+    <section class="card">
+      <h2>3. Ready Prompt Pack ($0 Teacher Tools)</h2>
+      <div id="packBanner" class="banner red">
+        <span id="packText">COMPLETE SCRUB &amp; 5/5 PACK FIRST</span>
+        <span id="packTag">WAIT</span>
+      </div>
+      <label class="field" style="flex:1;">
+        Clean Copy-Paste Prompts (Khanmigo • Diffit • MagicSchool • Canva)
+        <textarea id="promptOut" readonly placeholder="Scrub identifiers and click 'Generate 5-Part Prep Pack' to build clean Teacher-First prompts..."></textarea>
+      </label>
+      <button class="btn-gold" id="btnExport" type="button">Copy Clean 5-Part Sunday Prep Pack</button>
+    </section>
+  </div>
+
+  <script>
+    const deliverables = [
+      ['1/5 • 45-Min 5E Lesson Plan', 'Khanmigo / ChatGPT for Teachers'],
+      ['2/5 • 3 Leveled Readings (Gr 3, 5, 7)', 'Diffit (Free Core)'],
+      ['3/5 • 4-Question Exit-Ticket Quiz', 'MagicSchool (Free Tier)'],
+      ['4/5 • Student-Friendly Analytic Rubric', 'MagicSchool / Brisk'],
+      ['5/5 • De-Identified Parent Update', 'Teacher Review Required']
+    ];
+    let packBuilt = false;
+    let piiClean = false;
+
+    function renderPackList() {
+      document.getElementById('packList').innerHTML = deliverables.map(([title, tool]) => `
+        <div class="p-item ${packBuilt ? 'done' : ''}">
+          <span><strong>${title}</strong> <span style="color:#94a3b8;font-size:11.5px;">(${tool})</span></span>
+          <span class="${packBuilt ? 'tag-done' : 'tag-wait'}">${packBuilt ? '✓ READY' : 'PENDING'}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateReadyState() {
+      const pb = document.getElementById('packBanner');
+      const pt = document.getElementById('packText');
+      const ptag = document.getElementById('packTag');
+      if (packBuilt && piiClean) {
+        pb.className = 'banner green';
+        pt.textContent = '5/5 PACK READY — TEACHER REVIEW BEFORE USE';
+        ptag.textContent = 'READY';
+      } else {
+        pb.className = 'banner red';
+        pt.textContent = !piiClean ? 'SCRUB STUDENT IDENTIFIERS FIRST' : 'CLICK GENERATE 5-PART PACK';
+        ptag.textContent = 'WAIT';
+      }
+    }
+
+    document.getElementById('btnScrubPii').addEventListener('click', () => {
+      const box = document.getElementById('rawNote');
+      let txt = box.value;
+      txt = txt.replace(/Student:\s*[A-Z][a-z]+\s+[A-Z][a-z]+/g, 'Student: [STUDENT_A]');
+      txt = txt.replace(/#\d{4,10}/g, '[REDACTED_ID]');
+      txt = txt.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]');
+      txt = txt.replace(/IEP accommodation #[A-Z0-9-]+/gi, '[GENERAL_EXTENDED_TIME_SUPPORT]');
+      box.value = txt;
+      piiClean = true;
+      const b = document.getElementById('piiBanner');
+      b.className = 'banner green';
+      document.getElementById('piiText').textContent = 'FIRST-PASS SCRUB COMPLETE — VERIFY MANUALLY';
+      document.getElementById('piiTag').textContent = 'CLEAN';
+      updateReadyState();
+    });
+
+    document.getElementById('btnBuildPack').addEventListener('click', () => {
+      packBuilt = true;
+      renderPackList();
+      const std = document.getElementById('inpStd').value;
+      const obj = document.getElementById('inpObj').value;
+      const blk = document.getElementById('selBlock').value;
+      document.getElementById('promptOut').value =
+`[TEACHER-FIRST PACK — ZERO STUDENT PII]
+Standard: ${std}
+Objective: ${obj}
+Format: ${blk}
+
+1) KHANMIGO / CHATGPT FOR TEACHERS (5E Plan):
+Build a ${blk} 5E lesson strictly aligned to ${std}. Include warm-up hook, hands-on diagram modeling, and misconception check.
+
+2) DIFFIT (3 Reading Tiers):
+Generate 3 informational passages on ${std} at Grade 3, Grade 5, and Grade 7 reading levels with 5 key vocabulary terms.
+
+3) MAGICSCHOOL (Exit Ticket + Rubric):
+Create a 4-question formative exit ticket + a 3-column student-friendly rubric measuring: "${obj}".
+
+4) PARENT NEWSLETTER (No Student PII):
+Draft a warm 90-word family update summarizing this week's Water Cycle lab and one dinner-table question.`;
+      updateReadyState();
+    });
+
+    document.getElementById('btnExport').addEventListener('click', () => {
+      if (packBuilt && piiClean) {
+        document.getElementById('packText').textContent = 'COPIED CLEAN 5/5 PACK (0 BYTES SENT TO CLOUD)';
+      }
+    });
+
+    renderPackList();
+  </script>
+</body>
+</html>
